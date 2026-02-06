@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Lagu Anak Ceria</title>
+    <!-- Mengambil Font Lucu dan Modern dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --background: #f0fdf4;
+            --surface: #ffffff;
+            --correct: #22c55e;
+            --wrong: #ef4444;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a5f3fc 0%, #c4b5fd 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        /* Container Utama */
+        .game-container {
+            background: var(--surface);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            position: relative;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screen States */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            flex: 1;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Start Screen */
+        .title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 10px;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0px #c4b5fd;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-sub);
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .mascot {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: var(--primary-dark);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Game Screen */
+        .header-game {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .score-badge {
+            background: #e0e7ff;
+            color: var(--primary-dark);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .lyrics-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .hint-text {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f5f3ff;
+        }
+
+        /* States for Options */
+        .option-btn.correct {
+            background: var(--correct);
+            color: white;
+            border-color: var(--correct);
+            animation: popIn 0.3s;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong);
+            color: white;
+            border-color: var(--wrong);
+            animation: shake 0.4s;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.9;
+        }
+
+        /* Result Screen */
+        .result-score {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .result-msg {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--text-sub);
+        }
+
+        /* Responsive Adjustments */
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .title { font-size: 3rem; }
+        }
+
+        /* Canvas for confetti */
+        #confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Canvas untuk efek confetti -->
+        <canvas id="confetti"></canvas>
+
+        <!-- 1. Start Screen -->
+        <div id="start-screen" class="screen active">
+            <div class="mascot">🎵</div>
+            <h1 class="title">Tebak Lagu<br>Anak-Anak</h1>
+            <p class="subtitle">Ayo tebak judul lagu dari potongan liriknya!</p>
+            <button class="btn" onclick="game.start()">Mulai Main</button>
+        </div>
+
+        <!-- 2. Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="header-game">
+                <div class="score-badge">Skor: <span id="score-display">0</span></div>
+                <div class="score-badge">Soal: <span id="question-count">1/10</span></div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-fill"></div>
+            </div>
+
+            <div class="question-card">
+                <div class="mascot" style="font-size: 3rem; margin-bottom: 10px;">🎤</div>
+                <p id="question-text" class="lyrics-text">"..."</p>
+                <p class="hint-text">Apa judul lagu di atas?</p>
+            </div>
+
+            <div id="options-container" class="options-grid">
+                <!-- Pilihan jawaban akan digenerate via JS -->
+            </div>
+        </div>
+
+        <!-- 3. Result Screen -->
+        <div id="result-screen" class="screen">
+            <div class="mascot">🏆</div>
+            <h1 class="title">Selesai!</h1>
+            <div class="result-score" id="final-score">0</div>
+            <p class="result-msg" id="final-msg">Hebat!</p>
+            <button class="btn" onclick="game.restart()">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // Database Soal
+        const questionsDB = [
+            {
+                lyrics: "Balonku ada lima, rupa-rupa warnanya...",
+                answer: "Balonku",
+                options: ["Pelangi", "Balonku", "Topi Saya Bundar", "Bintang Kecil"]
+            },
+            {
+                lyrics: "Di sana senang, di sini senang...",
+                answer: "Di Sini Senang",
+                options: ["Di Sini Senang", "Gelang Sipaku Gelang", "Sayonara", "Naik Kereta Api"]
+            },
+            {
+                lyrics: "Abang tukang bakso, mari-mari sini...",
+                answer: "Abang Tukang Bakso",
+                options: ["Tukang Sayur", "Abang Tukang Bakso", "Menanam Jagung", "Aku Seorang Kapiten"]
+            },
+            {
+                lyrics: "Bintang kecil, di langit yang biru...",
+                answer: "Bintang Kecil",
+                options: ["Ambilkan Bulan Bu", "Bintang Kejora", "Bintang Kecil", "Pelangi"]
+            },
+            {
+                lyrics: "Bangun tidur kuterus mandi...",
+                answer: "Bangun Tidur",
+                options: ["Gosok Gigi", "Pergi Belajar", "Bangun Tidur", "Nama-Nama Hari"]
+            },
+            {
+                lyrics: "Cicak-cicak di dinding, diam-diam merayap...",
+                answer: "Cicak di Dinding",
+                options: ["Kupu-Kupu", "Semut Kecil", "Burung Kakak Tua", "Cicak di Dinding"]
+            },
+            {
+                lyrics: "Naik kereta api, tut tut tut...",
+                answer: "Naik Kereta Api",
+                options: ["Naik Delman", "Naik Kereta Api", "Kapal Api", "Becak"]
+            },
+            {
+                lyrics: "Pelangi-pelangi alangkah indahmu...",
+                answer: "Pelangi",
+                options: ["Pelangi", "Kebunku", "Lihat Kebunku", "Awan Putih"]
+            },
+            {
+                lyrics: "Topi saya bundar, bundar topi saya...",
+                answer: "Topi Saya Bundar",
+                options: ["Kepala Pundak Lutut Kaki", "Topi Saya Bundar", "Dua Mata Saya", "Potong Bebek Angsa"]
+            },
+            {
+                lyrics: "Dua mata saya, hidung saya satu...",
+                answer: "Dua Mata Saya",
+                options: ["Satu Satu", "Kasih Ibu", "Dua Mata Saya", "Bunda Piara"]
+            }
+        ];
+
+        // Game Logic Class
+        class Game {
+            constructor() {
+                this.score = 0;
+                this.currentQuestionIndex = 0;
+                this.questions = [];
+                this.isAnswering = false;
+
+                // Audio Context (Simple Beep)
+                this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            // Fungsi untuk mengacak array (Fisher-Yates Shuffle)
+            shuffle(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            start() {
+                // Reset state
+                this.score = 0;
+                this.currentQuestionIndex = 0;
+                this.questions = this.shuffle([...questionsDB]); // Acak urutan soal
+                
+                // Update UI
+                document.getElementById('start-screen').classList.remove('active');
+                document.getElementById('result-screen').classList.remove('active');
+                document.getElementById('game-screen').classList.add('active');
+                
+                this.updateStats();
+                this.loadQuestion();
+            }
+
+            loadQuestion() {
+                this.isAnswering = false;
+                const q = this.questions[this.currentQuestionIndex];
+                
+                // Update Text
+                document.getElementById('question-text').textContent = `"${q.lyrics}"`;
+                
+                // Generate Options
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+
+                // Acak posisi pilihan jawaban juga agar tidak selalu sama
+                const shuffledOptions = this.shuffle([...q.options]);
+
+                shuffledOptions.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => this.checkAnswer(btn, opt, q.answer);
+                    optionsContainer.appendChild(btn);
+                });
+
+                this.updateProgressBar();
+            }
+
+            checkAnswer(btn, selected, correct) {
+                if (this.isAnswering) return;
+                this.isAnswering = true;
+
+                const options = document.querySelectorAll('.option-btn');
+
+                if (selected === correct) {
+                    // BENAR
+                    btn.classList.add('correct');
+                    this.score += 10;
+                    this.playSound('correct');
+                } else {
+                    // SALAH
+                    btn.classList.add('wrong');
+                    this.playSound('wrong');
+                    
+                    // Highlight jawaban yang benar
+                    options.forEach(opt => {
+                        if (opt.textContent === correct) {
+                            opt.classList.add('correct');
+                        }
+                    });
+                }
+
+                this.updateStats();
+
+                // Delay sebelum soal berikutnya
+                setTimeout(() => {
+                    this.nextQuestion();
+                }, 1200);
+            }
+
+            nextQuestion() {
+                this.currentQuestionIndex++;
+                if (this.currentQuestionIndex < this.questions.length) {
+                    this.loadQuestion();
+                } else {
+                    this.finish();
+                }
+            }
+
+            updateStats() {
+                document.getElementById('score-display').textContent = this.score;
+                document.getElementById('question-count').textContent = 
+                    `${this.currentQuestionIndex + 1}/${this.questions.length}`;
+            }
+
+            updateProgressBar() {
+                const percent = ((this.currentQuestionIndex) / this.questions.length) * 100;
+                document.getElementById('progress-bar').style.width = `${percent}%`;
+            }
+
+            finish() {
+                document.getElementById('game-screen').classList.remove('active');
+                document.getElementById('result-screen').classList.add('active');
+                
+                const finalScoreElement = document.getElementById('final-score');
+                const finalMsgElement = document.getElementById('final-msg');
+                
+                // Animasi hitung skor
+                let currentDisplayScore = 0;
+                const interval = setInterval(() => {
+                    if (currentDisplayScore >= this.score) {
+                        clearInterval(interval);
+                        if (this.score >= 80) startConfetti(); // Efek jika nilai bagus
+                    } else {
+                        currentDisplayScore++;
+                        finalScoreElement.textContent = currentDisplayScore;
+                    }
+                }, 20);
+
+                // Pesan berdasarkan skor
+                if (this.score === 100) finalMsgElement.textContent = "Luar Biasa! Kamu tahu semua lagu!";
+                else if (this.score >= 70) finalMsgElement.textContent = "Hebat! Hampir sempurna.";
+                else if (this.score >= 40) finalMsgElement.textContent = "Bagus! Coba lagi ya.";
+                else finalMsgElement.textContent = "Tetap Semangat! Ayo belajar lagu lagi.";
+            }
+
+            restart() {
+                stopConfetti();
+                this.start();
+            }
+
+            // Simple tone generator for feedback
+            playSound(type) {
+                if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+                const oscillator = this.audioCtx.createOscillator();
+                const gainNode = this.audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioCtx.destination);
+                
+                if (type === 'correct') {
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(600, this.audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1000, this.audioCtx.currentTime + 0.1);
+                } else {
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(300, this.audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, this.audioCtx.currentTime + 0.2);
+                }
+
+                gainNode.gain.setValueAtTime(0.1, this.audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.3);
+
+                oscillator.start();
+                oscillator.stop(this.audioCtx.currentTime + 0.3);
+            }
+        }
+
+        /* --- LOGIKA EFEK CONFETTI SEDERHANA --- */
+        let confettiActive = false;
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startConfetti() {
+            confettiActive = true;
+            particles = [];
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    color: ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'][Math.floor(Math.random()*5)],
+                    size: Math.random() * 5 + 5,
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * 360
+                });
+            }
+            animateConfetti();
+        }
+
+        function stopConfetti() {
+            confettiActive = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animateConfetti() {
+            if (!confettiActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                p.y += p.speed;
+                p.angle += 2;
+                if(p.y > canvas.height) p.y = -10;
+                
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+            });
+            
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Inisialisasi Game
+        const game = new Game();
+
+    </script>
+</body>
+</html>
